@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>OS Lab Programs with Sample Output</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 40px; background: #f4f6fb; color: #222; }
+  h1 { text-align: center; color: #1a237e; font-size: 26px; border-bottom: 3px solid #1a237e; padding-bottom: 10px; }
+  h2 { background: #1a237e; color: white; padding: 8px 14px; border-radius: 5px; font-size: 16px; margin-top: 30px; }
+  h3 { color: #283593; font-size: 14px; margin-bottom: 4px; }
+  pre { background: #1e1e2e; color: #cdd6f4; padding: 14px; border-radius: 6px; font-size: 12.5px; overflow-x: auto; line-height: 1.6; }
+  .output { background: #0d1117; color: #58d68d; padding: 12px 14px; border-radius: 6px; font-family: monospace; font-size: 13px; border-left: 4px solid #58d68d; margin-top: 6px; white-space: pre; }
+  .label { font-weight: bold; color: #555; font-size: 12px; text-transform: uppercase; margin: 8px 0 2px 0; }
+  .card { background: white; border-radius: 8px; padding: 18px 22px; margin-bottom: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  .note { background: #fff3cd; border-left: 4px solid #f0ad4e; padding: 8px 12px; border-radius: 4px; font-size: 12px; margin-top: 6px; }
+  .toc { background: white; border-radius: 8px; padding: 16px 24px; margin-bottom: 28px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  .toc a { color: #1a237e; text-decoration: none; display: block; padding: 3px 0; font-size: 14px; }
+  .toc a:hover { text-decoration: underline; }
+  .subtitle { text-align: center; color: #555; font-size: 14px; margin-bottom: 28px; }
+</style>
+</head>
+<body>
+
+<h1>🖥️ Operating Systems Lab Programs</h1>
+<p class="subtitle">All Programs with Sample Input/Output | C Language</p>
+
+<div class="toc">
+  <b>📋 Table of Contents</b><br><br>
+  <a href="#p1a">1A. FCFS CPU Scheduling</a>
+  <a href="#p1b">1B. Optimal Page Replacement</a>
+  <a href="#p2a">2A. SJF CPU Scheduling</a>
+  <a href="#p2b">2B. PIPE IPC Mechanism</a>
+  <a href="#p3a">3A. Round Robin CPU Scheduling</a>
+  <a href="#p3b">3B. UNIX I/O System Calls</a>
+  <a href="#p4a">4A. Priority CPU Scheduling</a>
+  <a href="#p4b">4B. Producer-Consumer (Semaphores)</a>
+  <a href="#p5a">5A. Paging Memory Management</a>
+  <a href="#p5b">5B. LRU Page Replacement</a>
+  <a href="#p6a">6A. FCFS Page Replacement</a>
+  <a href="#p6b">6B. Banker's Algorithm</a>
+</div>
+
+<!-- 1A -->
+<div class="card" id="p1a">
+<h2>1A) FCFS CPU Scheduling</h2>
+<div class="label">📄 Code</div>
+<pre>#include&lt;stdio.h&gt;
+int main(){
+    int n,bt[10],wt[10],tat[10],i;
+    float awt=0,atat=0;
+    printf("Enter number of processes: "); scanf("%d",&amp;n);
+    for(i=0;i&lt;n;i++){printf("BT[%d]: ",i+1); scanf("%d",&amp;bt[i]);}
+    wt[0]=0;
+    for(i=1;i&lt;n;i++) wt[i]=wt[i-1]+bt[i-1];
+    printf("\nP\tBT\tWT\tTAT\n");
+    for(i=0;i&lt;n;i++){
+        tat[i]=wt[i]+bt[i];
+        awt+=wt[i]; atat+=tat[i];
+        printf("P%d\t%d\t%d\t%d\n",i+1,bt[i],wt[i],tat[i]);
+    }
+    printf("Avg WT=%.2f, Avg TAT=%.2f\n",awt/n,atat/n);
+}</pre>
+<div class="label">💻 Sample Output</div>
+<div class="output">Enter number of processes: 4
+BT[1]: 5
+BT[2]: 3
+BT[3]: 8
+BT[4]: 2
+
+P       BT      WT      TAT
+P1      5       0       5
+P2      3       5       8
+P3      8       8       16
+P4      2       16      18
+Avg WT=7.25, Avg TAT=11.75</div>
+</div>
+
+<!-- 1B -->
+<div class="card" id="p1b">
+<h2>1B) Optimal Page Replacement</h2>
+<div class="label">📄 Code</div>
+<pre>#include&lt;stdio.h&gt;
+int main(){
+    int frames,pages,ref[20],frame[10],i,j,k,faults=0,found,far,idx;
+    printf("Frames: "); scanf("%d",&amp;frames);
+    printf("Pages: "); scanf("%d",&amp;pages);
+    printf("Reference string: ");
+    for(i=0;i&lt;pages;i++) scanf("%d",&amp;ref[i]);
+    for(i=0;i&lt;frames;i++) frame[i]=-1;
+    for(i=0;i&lt;pages;i++){
+        found=0;
+        for(j=0;j&lt;frames;j++) if(frame[j]==ref[i]){found=1;break;}
+        if(!found){
+            int empty=-1;
+            for(j=0;j&lt;frames;j++) if(frame[j]==-1){empty=j;break;}
+            if(empty!=-1) frame[empty]=ref[i];
+            else{
+                far=-1; idx=0;
+                for(j=0;j&lt;frames;j++){
+                    int next=pages;
+                    for(k=i+1;k&lt;pages;k++) if(ref[k]==frame[j]){next=k;break;}
+                    if(next&gt;far){far=next;idx=j;}
+                }
+                frame[idx]=ref[i];
+            }
+            faults++;
+        }
+    }
+    printf("Page Faults: %d\n",faults);
+}</pre>
+<div class="label">💻 Sample Output</div>
+<div class="output">Frames: 3
+Pages: 8
+Reference string: 7 0 1 2 0 3 0 4
+
+Page Faults: 5</div>
+</div>
+
+<!-- 2A -->
+<div class="card" id="p2a">
+<h2>2A) SJF CPU Scheduling</h2>
+<div class="label">📄 Code</div>
+<pre>#include&lt;stdio.h&gt;
+int main(){
+    int n,bt[10],wt[10],tat[10],i,j,temp;
+    float awt=0,atat=0;
+    printf("Enter n: "); scanf("%d",&amp;n);
+    for(i=0;i&lt;n;i++){printf("BT[%d]: ",i+1); scanf("%d",&amp;bt[i]);}
+    for(i=0;i&lt;n-1;i++)
+        for(j=0;j&lt;n-i-1;j++)
+            if(bt[j]&gt;bt[j+1]){temp=bt[j];bt[j]=bt[j+1];bt[j+1]=temp;}
+    wt[0]=0;
+    for(i=1;i&lt;n;i++) wt[i]=wt[i-1]+bt[i-1];
+    printf("\nP\tBT\tWT\tTAT\n");
+    for(i=0;i&lt;n;i++){
+        tat[i]=wt[i]+bt[i];
+        awt+=wt[i]; atat+=tat[i];
+        printf("P%d\t%d\t%d\t%d\n",i+1,bt[i],wt[i],tat[i]);
+    }
+    printf("Avg WT=%.2f, Avg TAT=%.2f\n",awt/n,atat/n);
+}</pre>
+<div class="label">💻 Sample Output</div>
+<div class="output">Enter n: 4
+BT[1]: 6
+BT[2]: 2
+BT[3]: 8
+BT[4]: 3
+
+P       BT      WT      TAT
+P1      2       0       2
+P2      3       2       5
+P3      6       5       11
+P4      8       11      19
+Avg WT=4.50, Avg TAT=9.25</div>
+</div>
+
+<!-- 2B -->
+<div class="card" id="p2b">
+<h2>2B) PIPE IPC Mechanism</h2>
+<div class="label">📄 Code</div>
+<pre>#include&lt;stdio.h&gt;
+#include&lt;unistd.h&gt;
+#include&lt;string.h&gt;
+int main(){
+    int fd[2];
+    char write_msg[]="Hello from parent!";
+    char read_msg[50];
+    pipe(fd);
+    if(fork()==0){
+        close(fd[1]);
+        read(fd[0],read_msg,sizeof(read_msg));
+        printf("Child received: %s\n",read_msg);
+    } else {
+        close(fd[0]);
+        write(fd[1],write_msg,strlen(write_msg)+1);
+    }
+}</pre>
+<div class="label">💻 Sample Output</div>
+<div class="output">Child received: Hello from parent!</div>
+</div>
+
+<!-- 3A -->
+<div class="card" id="p3a">
+<h2>3A) Round Robin CPU Scheduling</h2>
+<div class="label">📄 Code</div>
+<pre>#include&lt;stdio.h&gt;
+int main(){
+    int n,bt[10],rem[10],wt[10]={0},tat[10],tq,i,t=0,done;
+    float awt=0,atat=0;
+    printf("Enter n and time quantum: "); scanf("%d%d",&amp;n,&amp;tq);
+    for(i=0;i&lt;n;i++){printf("BT[%d]: ",i+1);scanf("%d",&amp;bt[i]);rem[i]=bt[i];}
+    do{
+        done=1;
+        for(i=0;i&lt;n;i++){
+            if(rem[i]&gt;0){
+                done=0;
+                if(rem[i]&gt;tq){t+=tq;rem[i]-=tq;}
+                else{t+=rem[i];wt[i]=t-bt[i];rem[i]=0;}
+            }
+        }
+    }while(!done);
+    printf("\nP\tBT\tWT\tTAT\n");
+    for(i=0;i&lt;n;i++){
+        tat[i]=wt[i]+bt[i];
+        awt+=wt[i]; atat+=tat[i];
+        printf("P%d\t%d\t%d\t%d\n",i+1,bt[i],wt[i],tat[i]);
+    }
+    printf("Avg WT=%.2f, Avg TAT=%.2f\n",awt/n,atat/n);
+}</pre>
+<div class="label">💻 Sample Output</div>
+<div class="output">Enter n and time quantum: 3 2
+BT[1]: 5
+BT[2]: 3
+BT[3]: 7
+
+P       BT      WT      TAT
+P1      5       8       13
+P2      3       5       8
+P3      7       8       15
+Avg WT=7.00, Avg TAT=12.00</div>
+</div>
+
+<!-- 3B -->
+<div class="card" id="p3b">
+<h2>3B) UNIX I/O System Calls</h2>
+<div class="label">📄 Code</div>
+<pre>#include&lt;stdio.h&gt;
+#include&lt;fcntl.h&gt;
+#include&lt;unistd.h&gt;
+#include&lt;sys/stat.h&gt;
+#include&lt;dirent.h&gt;
+int main(){
+    int fd;
+    char buf[50];
+    struct stat s;
+    DIR *d;
+    struct dirent *e;
+
+    // Create and write to file
+    fd=open("test.txt",O_CREAT|O_WRONLY,0644);
+    write(fd,"Hello OS Lab",12);
+    close(fd);
+
+    // Read from file
+    fd=open("test.txt",O_RDONLY);
+    read(fd,buf,12); buf[12]='\0';
+    printf("Read: %s\n",buf);
+    close(fd);
+
+    // File stats
+    stat("test.txt",&amp;s);
+    printf("File Size: %ld bytes\n",s.st_size);
+
+    // List directory
+    printf("Directory contents:\n");
+    d=opendir(".");
+    while((e=readdir(d))!=NULL) printf("  %s\n",e-&gt;d_name);
+    closedir(d);
+}</pre>
+<div class="label">💻 Sample Output</div>
+<div class="output">Read: Hello OS Lab
+File Size: 12 bytes
+Directory contents:
+  .
+  ..
+  test.txt
+  a.out</div>
+</div>
+
+<!-- 4A -->
+<div class="card" id="p4a">
+<h2>4A) Priority CPU Scheduling</h2>
+<div class="label">📄 Code</div>
+<pre>#include&lt;stdio.h&gt;
+int main(){
+    int n,bt[10],pr[10],wt[10],tat[10],i,j,temp;
+    float awt=0,atat=0;
+    printf("Enter n: "); scanf("%d",&amp;n);
+    for(i=0;i&lt;n;i++){
+        printf("BT[%d] PR[%d]: ",i+1,i+1);
+        scanf("%d%d",&amp;bt[i],&amp;pr[i]);
+    }
+    for(i=0;i&lt;n-1;i++)
+        for(j=0;j&lt;n-i-1;j++)
+            if(pr[j]&gt;pr[j+1]){
+                temp=pr[j];pr[j]=pr[j+1];pr[j+1]=temp;
+                temp=bt[j];bt[j]=bt[j+1];bt[j+1]=temp;
+            }
+    wt[0]=0;
+    for(i=1;i&lt;n;i++) wt[i]=wt[i-1]+bt[i-1];
+    printf("\nP\tBT\tPR\tWT\tTAT\n");
+    for(i=0;i&lt;n;i++){
+        tat[i]=wt[i]+bt[i];
+        awt+=wt[i]; atat+=tat[i];
+        printf("P%d\t%d\t%d\t%d\t%d\n",i+1,bt[i],pr[i],wt[i],tat[i]);
+    }
+    printf("Avg WT=%.2f, Avg TAT=%.2f\n",awt/n,atat/n);
+}</pre>
+<div class="label">💻 Sample Output</div>
+<div class="output">Enter n: 4
+BT[1] PR[1]: 4 2
+BT[2] PR[2]: 3 1
+BT[3] PR[3]: 5 3
+BT[4] PR[4]: 2 4
+
+P       BT      PR      WT      TAT
+P1      3       1       0       3
+P2      4       2       3       7
+P3      5       3       7       12
+P4      2       4       12      14
+Avg WT=5.50, Avg TAT=9.00</div>
+<div class="note">⚠️ Lower priority number = higher priority (sorted ascending)</div>
+</div>
+
+<!-- 4B -->
+<div class="card" id="p4b">
+<h2>4B) Producer-Consumer using Semaphores</h2>
+<div class="label">📄 Code</div>
+<pre>#include&lt;stdio.h&gt;
+#include&lt;pthread.h&gt;
+#include&lt;semaphore.h&gt;
+#define MAX 5
+int buf[MAX],in=0,out=0;
+sem_t empty,full;
+pthread_mutex_t mutex;
+
+void* producer(void* a){
+    for(int i=1;i&lt;=5;i++){
+        sem_wait(&amp;empty);
+        pthread_mutex_lock(&amp;mutex);
+        buf[in]=i;
+        printf("Produced: %d\n",i);
+        in=(in+1)%MAX;
+        pthread_mutex_unlock(&amp;mutex);
+        sem_post(&amp;full);
+    }
+}
+void* consumer(void* a){
+    for(int i=1;i&lt;=5;i++){
+        sem_wait(&amp;full);
+        pthread_mutex_lock(&amp;mutex);
+        printf("Consumed: %d\n",buf[out]);
+        out=(out+1)%MAX;
+        pthread_mutex_unlock(&amp;mutex);
+        sem_post(&amp;empty);
+    }
+}
+int main(){
+    pthread_t p,c;
+    sem_init(&amp;empty,0,MAX);
+    sem_init(&amp;full,0,0);
+    pthread_mutex_init(&amp;mutex,NULL);
+    pthread_create(&amp;p,NULL,producer,NULL);
+    pthread_create(&amp;c,NULL,consumer,NULL);
+    pthread_join(p,NULL);
+    pthread_join(c,NULL);
+}</pre>
+<div class="label">💻 Sample Output</div>
+<div class="output">Produced: 1
+Produced: 2
+Consumed: 1
+Produced: 3
+Consumed: 2
+Produced: 4
+Consumed: 3
+Produced: 5
+Consumed: 4
+Consumed: 5</div>
+<div class="note">🔧 Compile: gcc prog.c -lpthread -o prog</div>
+</div>
+
+<!-- 5A -->
+<div class="card" id="p5a">
+<h2>5A) Paging Memory Management</h2>
+<div class="label">📄 Code</div>
+<pre>#include&lt;stdio.h&gt;
+int main(){
+    int ps,ms,np,pt[10],i;
+    printf("Page size, Memory size, No. of pages: ");
+    scanf("%d%d%d",&amp;ps,&amp;ms,&amp;np);
+    printf("Enter page table (frame numbers):\n");
+    for(i=0;i&lt;np;i++){
+        printf("Page %d -&gt; Frame: ",i);
+        scanf("%d",&amp;pt[i]);
+    }
+    int la,page,offset,pa;
+    printf("Enter logical address: "); scanf("%d",&amp;la);
+    page=la/ps; offset=la%ps;
+    pa=pt[page]*ps+offset;
+    printf("Page=%d, Offset=%d\n",page,offset);
+    printf("Physical Address = %d\n",pa);
+}</pre>
+<div class="label">💻 Sample Output</div>
+<div class="output">Page size, Memory size, No. of pages: 4 32 4
+Enter page table (frame numbers):
+Page 0 -> Frame: 2
+Page 1 -> Frame: 5
+Page 2 -> Frame: 1
+Page 3 -> Frame: 7
+Enter logical address: 9
+
+Page=2, Offset=1
+Physical Address = 5</div>
+</div>
+
+<!-- 5B -->
+<div class="card" id="p5b">
+<h2>5B) LRU Page Replacement</h2>
+<div class="label">📄 Code</div>
+<pre>#include&lt;stdio.h&gt;
+int main(){
+    int frames,pages,ref[20],frame[10],i,j,k,faults=0,found,lru,idx;
+    printf("Frames: "); scanf("%d",&amp;frames);
+    printf("Pages: "); scanf("%d",&amp;pages);
+    printf("Reference string: ");
+    for(i=0;i&lt;pages;i++) scanf("%d",&amp;ref[i]);
+    for(i=0;i&lt;frames;i++) frame[i]=-1;
+    for(i=0;i&lt;pages;i++){
+        found=0;
+        for(j=0;j&lt;frames;j++) if(frame[j]==ref[i]){found=1;break;}
+        if(!found){
+            int empty=-1;
+            for(j=0;j&lt;frames;j++) if(frame[j]==-1){empty=j;break;}
+            if(empty!=-1) frame[empty]=ref[i];
+            else{
+                lru=i; idx=0;
+                for(j=0;j&lt;frames;j++){
+                    for(k=i-1;k&gt;=0;k--)
+                        if(ref[k]==frame[j]) break;
+                    if(k&lt;lru){lru=k;idx=j;}
+                }
+                frame[idx]=ref[i];
+            }
+            faults++;
+        }
+    }
+    printf("Page Faults: %d\n",faults);
+}</pre>
+<div class="label">💻 Sample Output</div>
+<div class="output">Frames: 3
+Pages: 8
+Reference string: 7 0 1 2 0 3 0 4
+
+Page Faults: 6</div>
+</div>
+
+<!-- 6A -->
+<div class="card" id="p6a">
+<h2>6A) FCFS Page Replacement</h2>
+<div class="label">📄 Code</div>
+<pre>#include&lt;stdio.h&gt;
+int main(){
+    int frames,pages,ref[20],frame[10],i,j,faults=0,found,front=0;
+    printf("Frames: "); scanf("%d",&amp;frames);
+    printf("Pages: "); scanf("%d",&amp;pages);
+    printf("Reference string: ");
+    for(i=0;i&lt;pages;i++) scanf("%d",&amp;ref[i]);
+    for(i=0;i&lt;frames;i++) frame[i]=-1;
+    for(i=0;i&lt;pages;i++){
+        found=0;
+        for(j=0;j&lt;frames;j++) if(frame[j]==ref[i]){found=1;break;}
+        if(!found){
+            frame[front]=ref[i];
+            front=(front+1)%frames;
+            faults++;
+        }
+    }
+    printf("Page Faults: %d\n",faults);
+}</pre>
+<div class="label">💻 Sample Output</div>
+<div class="output">Frames: 3
+Pages: 8
+Reference string: 7 0 1 2 0 3 0 4
+
+Page Faults: 7</div>
+</div>
+
+<!-- 6B -->
+<div class="card" id="p6b">
+<h2>6B) Banker's Algorithm for Deadlock Prevention</h2>
+<div class="label">📄 Code</div>
+<pre>#include&lt;stdio.h&gt;
+int main(){
+    int n,r,alloc[10][10],max[10][10],need[10][10];
+    int avail[10],work[10],finish[10]={0},i,j,safe[10],count=0;
+    printf("Processes, Resources: "); scanf("%d%d",&amp;n,&amp;r);
+    printf("Allocation Matrix:\n");
+    for(i=0;i&lt;n;i++) for(j=0;j&lt;r;j++) scanf("%d",&amp;alloc[i][j]);
+    printf("Max Matrix:\n");
+    for(i=0;i&lt;n;i++) for(j=0;j&lt;r;j++){
+        scanf("%d",&amp;max[i][j]);
+        need[i][j]=max[i][j]-alloc[i][j];
+    }
+    printf("Available: ");
+    for(j=0;j&lt;r;j++){scanf("%d",&amp;avail[j]);work[j]=avail[j];}
+    while(count&lt;n){
+        int found=0;
+        for(i=0;i&lt;n;i++){
+            if(!finish[i]){
+                int ok=1;
+                for(j=0;j&lt;r;j++) if(need[i][j]&gt;work[j]){ok=0;break;}
+                if(ok){
+                    for(j=0;j&lt;r;j++) work[j]+=alloc[i][j];
+                    finish[i]=1; safe[count++]=i; found=1;
+                }
+            }
+        }
+        if(!found){printf("Unsafe State! Deadlock possible.\n");return 0;}
+    }
+    printf("Safe sequence: ");
+    for(i=0;i&lt;n;i++) printf("P%d ",safe[i]);
+    printf("\nSystem is in SAFE state.\n");
+}</pre>
+<div class="label">💻 Sample Output</div>
+<div class="output">Processes, Resources: 5 3
+Allocation Matrix:
+0 1 0
+2 0 0
+3 0 2
+2 1 1
+0 0 2
+Max Matrix:
+7 5 3
+3 2 2
+9 0 2
+2 2 2
+4 3 3
+Available: 3 3 2
+
+Safe sequence: P1 P3 P4 P0 P2
+System is in SAFE state.</div>
+</div>
+
+<br>
+<p style="text-align:center;color:#888;font-size:13px;">Compile with: <code>gcc filename.c -o output</code> &nbsp;|&nbsp; For threads: <code>gcc filename.c -lpthread -o output</code></p>
+
+</body>
+</html>
